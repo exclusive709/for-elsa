@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Pour Elsa 💍</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Playfair+Display:ital,wght@0,400;1,400;1,700&family=Montserrat:wght@100;200;300&display=swap");
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --pink: #ff2d78;
+        --pink-soft: #ff80ab;
+        --gold: #f5c842;
+        --rose: #ffb3c8;
+        --white: #fff6f9;
+        --lav: #d4aaff;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font-family: "Cormorant Garamond", serif;
+        color: var(--white);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #canvas-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+      }
+      #word-rain {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      #touch-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+      #vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 35%,
+          #00000077 100%
+        );
+      }
+      #grain {
+        position: fixed;
+        inset: 0;
+        z-index: 7;
+        pointer-events: none;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 150px;
+        animation: grainAnim 0.12s steps(1) infinite;
+      }
+      @keyframes grainAnim {
+        0% {
+          background-position: 0 0;
+        }
+        25% {
+          background-position: -25px 15px;
+        }
+        50% {
+          background-position: 18px -12px;
+        }
+        75% {
+          background-position: -8px 25px;
+        }
+      }
+
+      /* ── WORD ── */
+      .word {
+        position: absolute;
+        top: -80px;
+        white-space: nowrap;
+        pointer-events: none;
+        animation: wordFall linear forwards;
+        will-change: transform, opacity;
+        text-shadow:
+          0 0 14px currentColor,
+          0 0 35px currentColor;
+        line-height: 1;
+      }
+      @keyframes wordFall {
+        0% {
+          transform: translateY(0) rotate(var(--r)) scale(0.88);
+          opacity: 0;
+        }
+        6% {
+          opacity: var(--op);
+        }
+        88% {
+          opacity: var(--op);
+        }
+        100% {
+          transform: translateY(calc(100vh + 130px)) rotate(var(--r2))
+            scale(1.04);
+          opacity: 0;
+        }
+      }
+
+      /* ── BURST ── */
+      .burst-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 2px solid;
+        animation: burstRing 0.75s ease-out forwards;
+        pointer-events: none;
+      }
+      @keyframes burstRing {
+        0% {
+          width: 0;
+          height: 0;
+          opacity: 0.9;
+          transform: translate(-50%, -50%);
+        }
+        100% {
+          width: 170px;
+          height: 170px;
+          opacity: 0;
+          transform: translate(-50%, -50%);
+        }
+      }
+      .burst-word {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        animation: burstWord 1.5s ease-out forwards;
+        text-shadow: 0 0 18px currentColor;
+        white-space: nowrap;
+      }
+      @keyframes burstWord {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.5);
+        }
+        18% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.25);
+        }
+        60% {
+          opacity: 1;
+          transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+            scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--dx2)), calc(-50% + var(--dy2)))
+            scale(0.65);
+        }
+      }
+
+      /* ── PHOTO ── */
+      .falling-photo {
+        position: absolute;
+        top: -220px;
+        border-radius: 6px;
+        pointer-events: none;
+        box-shadow:
+          0 10px 40px #00000099,
+          0 0 25px #ff2d7833;
+        border: 1px solid #ff2d7833;
+        animation: photoFall linear forwards;
+        object-fit: cover;
+        will-change: transform, opacity;
+      }
+      @keyframes photoFall {
+        0% {
+          transform: translateY(0) rotate(var(--r));
+          opacity: 0;
+        }
+        7% {
+          opacity: 0.85;
+        }
+        91% {
+          opacity: 0.85;
+        }
+        100% {
+          transform: translateY(calc(100vh + 260px)) rotate(var(--r2));
+          opacity: 0;
+        }
+      }
+
+      /* ── START ── */
+      #start-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.8rem;
+        transition: opacity 1.8s ease;
+        text-align: center;
+        padding: 2.5rem;
+      }
+      .s-eye {
+        font-family: "Montserrat", sans-serif;
+        font-size: clamp(0.6rem, 2.5vw, 0.8rem);
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        color: var(--pink-soft);
+        font-weight: 200;
+        opacity: 0.7;
+      }
+      .s-title {
+        font-size: clamp(2rem, 8vw, 3.8rem);
+        font-style: italic;
+        font-weight: 300;
+        line-height: 1.25;
+        text-shadow: 0 0 40px #ff2d7866;
+      }
+      .s-title em {
+        color: var(--pink-soft);
+        font-weight: 400;
+        font-style: italic;
+      }
+      .s-div {
+        width: 60px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--pink),
+          transparent
+        );
+      }
+      #start-btn {
+        padding: 1rem 3.2rem;
+        border: 1px solid var(--pink);
+        background: transparent;
+        color: var(--white);
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 60px;
+        backdrop-filter: blur(10px);
+        transition: all 0.4s ease;
+        box-shadow: 0 0 25px #ff2d7833;
+      }
+      #start-btn:hover,
+      #start-btn:active {
+        background: #ff2d7822;
+        box-shadow:
+          0 0 50px #ff2d7888,
+          0 0 100px #ff2d7833;
+        transform: scale(1.05);
+      }
+
+      /* ── INTRO ── */
+      #intro-text {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.4rem;
+        pointer-events: none;
+        text-align: center;
+        padding: 3rem;
+        opacity: 0;
+      }
+      #intro-l1 {
+        font-size: clamp(1.5rem, 5.5vw, 2.6rem);
+        font-style: italic;
+        font-weight: 300;
+        opacity: 0;
+        text-shadow: 0 0 30px #ff2d7855;
+        line-height: 1.3;
+      }
+      #intro-l2 {
+        font-family: "Montserrat", sans-serif;
+        font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        color: var(--pink-soft);
+        font-weight: 100;
+        opacity: 0;
+      }
+
+      /* ── PROPOSAL ── */
+      #proposal {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        opacity: 0;
+        pointer-events: none;
+        text-align: center;
+        padding: 2.5rem;
+        transition: opacity 2.5s ease;
+        background: radial-gradient(
+          ellipse at center,
+          #2a000f99 0%,
+          transparent 70%
+        );
+      }
+      #proposal.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #proposal-ring {
+        font-size: clamp(2.8rem, 11vw, 5.5rem);
+        animation: ringFloat 3s ease-in-out infinite;
+        filter: drop-shadow(0 0 20px #f5c84299);
+      }
+      @keyframes ringFloat {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-5deg);
+        }
+        50% {
+          transform: translateY(-16px) rotate(5deg);
+        }
+      }
+      #proposal-text {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2rem, 9vw, 5.2rem);
+        font-style: italic;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--white);
+        text-shadow:
+          0 0 30px #ff2d78cc,
+          0 0 80px #ff2d7866,
+          0 0 160px #ff2d7833;
+        animation: ppulse 2.8s ease-in-out infinite;
+      }
+      @keyframes ppulse {
+        0%,
+        100% {
+          text-shadow:
+            0 0 30px #ff2d78cc,
+            0 0 80px #ff2d7866;
+        }
+        50% {
+          text-shadow:
+            0 0 55px #ff2d78ff,
+            0 0 130px #ff2d7899;
+        }
+      }
+      #proposal-sub {
+        font-family: "Montserrat", sans-serif;
+        font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--pink-soft);
+        font-weight: 100;
+        opacity: 0.85;
+      }
+      #yes-btn {
+        padding: 1.1rem 4rem;
+        background: linear-gradient(135deg, #ff2d78, #ff80ab);
+        border: none;
+        color: #fff;
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.85rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 60px;
+        box-shadow:
+          0 0 40px #ff2d7888,
+          0 10px 40px #ff2d7855;
+        transition: all 0.3s ease;
+        animation: btnP 2.5s ease-in-out infinite;
+      }
+      @keyframes btnP {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-6px) scale(1.04);
+        }
+      }
+      #yes-btn:active {
+        transform: scale(1.12) !important;
+      }
+
+      /* ── CELEBRATION ── */
+      #celebration {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.8rem;
+        opacity: 0;
+        pointer-events: none;
+        text-align: center;
+        padding: 2.5rem;
+        transition: opacity 1.8s ease;
+        background: radial-gradient(
+          ellipse at center,
+          #1a000a99 0%,
+          transparent 60%
+        );
+      }
+      #celebration.visible {
+        opacity: 1;
+      }
+      #celeb-main {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.5rem, 11vw, 7rem);
+        font-style: italic;
+        line-height: 1.1;
+        color: var(--gold);
+        text-shadow:
+          0 0 30px #f5c842cc,
+          0 0 80px #f5c84266;
+        animation: ppulse 2s ease-in-out infinite;
+      }
+      #celeb-sub {
+        font-family: "Montserrat", sans-serif;
+        font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--rose);
+        font-weight: 100;
+      }
+
+      /* ── AUDIO BTN ── */
+      #audio-toggle {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 60;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #ffffff0d;
+        border: 1px solid #ffffff22;
+        color: var(--white);
+        font-size: 1.1rem;
+        cursor: pointer;
+        backdrop-filter: blur(12px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+      #audio-toggle.show {
+        display: flex;
+      }
+      #audio-toggle:hover {
+        background: #ff2d7822;
+        border-color: var(--pink);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas-bg"></canvas>
+    <div id="word-rain"></div>
+    <div id="touch-layer"></div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+
+    <div id="start-screen">
+      <div class="s-eye">Une histoire d'amour</div>
+      <div class="s-title">
+        Une histoire…<br />pas comme<br /><em>les autres</em>
+      </div>
+      <div class="s-div"></div>
+      <button id="start-btn">✦ Commencer l'expérience ✦</button>
+    </div>
+
+    <div id="intro-text">
+      <div id="intro-l1">Il y a des rencontres<br />qui changent tout…</div>
+      <div id="intro-l2">Pour Elsa</div>
+    </div>
+
+    <div id="proposal">
+      <div id="proposal-ring">💍</div>
+      <div id="proposal-text">Will you marry<br />me, Elsa ?</div>
+      <div id="proposal-sub">Pour l'éternité · Forever</div>
+      <button id="yes-btn" onclick="handleYes()">✦ OUI, je veux ! ✦</button>
+    </div>
+
+    <div id="celebration">
+      <div id="celeb-main">Pour toujours<br />💍</div>
+      <div id="celeb-sub">Notre histoire commence maintenant</div>
+    </div>
+
+    <!--
+  ══════════════════════════════════════════════════
+  AUDIO — uncomment & place files next to this HTML:
+  ══════════════════════════════════════════════════
+  <audio id="audio-piano" src="piano.mp3" loop></audio>
+  <audio id="audio-voice" src="voice.mp3"></audio>
+-->
+    <button id="audio-toggle" onclick="toggleAudio()">🔊</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      /* ══ CONFIG ══ */
+      const PHOTOS = [
+        /* 'photo1.jpg','photo2.jpg','photo3.jpg' */
+      ];
+
+      /* All the words / symbols that rain down */
+      const WORDS = [
+        // ─ BIG featured
+        {
+          t: "Elsa 💍",
+          s: 2.6,
+          w: "bold",
+          st: "italic",
+          c: "#ff2d78",
+          op: 0.95,
+        },
+        {
+          t: "Je t'aime",
+          s: 2.1,
+          w: "300",
+          st: "italic",
+          c: "#ffb3c8",
+          op: 0.92,
+        },
+        {
+          t: "Mon amour",
+          s: 1.9,
+          w: "300",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.9,
+        },
+        {
+          t: "Will you marry me ?",
+          s: 1.7,
+          w: "400",
+          st: "italic",
+          c: "#ffffff",
+          op: 0.85,
+        },
+        {
+          t: "Pour toujours",
+          s: 1.9,
+          w: "300",
+          st: "italic",
+          c: "#ff2d78",
+          op: 0.9,
+        },
+        {
+          t: "I love you",
+          s: 2.0,
+          w: "300",
+          st: "normal",
+          c: "#ff80ab",
+          op: 0.88,
+        },
+        {
+          t: "Tu es ma vie",
+          s: 1.5,
+          w: "300",
+          st: "italic",
+          c: "#ffb3c8",
+          op: 0.82,
+        },
+        {
+          t: "Je veux te marier",
+          s: 1.4,
+          w: "300",
+          st: "italic",
+          c: "#ffffff",
+          op: 0.8,
+        },
+        {
+          t: "Ma princesse",
+          s: 1.4,
+          w: "300",
+          st: "italic",
+          c: "#d4aaff",
+          op: 0.82,
+        },
+        {
+          t: "Mon cœur",
+          s: 1.6,
+          w: "300",
+          st: "italic",
+          c: "#ff2d78",
+          op: 0.85,
+        },
+        // ─ MEDIUM
+        {
+          t: "Toujours et encore",
+          s: 1.1,
+          w: "200",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.75,
+        },
+        {
+          t: "Mon tout",
+          s: 1.3,
+          w: "300",
+          st: "italic",
+          c: "#ffb3c8",
+          op: 0.75,
+        },
+        {
+          t: "Forever",
+          s: 1.4,
+          w: "300",
+          st: "italic",
+          c: "#ffffff",
+          op: 0.72,
+        },
+        {
+          t: "Mon soleil",
+          s: 1.2,
+          w: "300",
+          st: "italic",
+          c: "#f5c842",
+          op: 0.8,
+        },
+        {
+          t: "Avec toi",
+          s: 1.3,
+          w: "300",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.75,
+        },
+        {
+          t: "Tu me manques",
+          s: 1.1,
+          w: "200",
+          st: "italic",
+          c: "#d4aaff",
+          op: 0.7,
+        },
+        {
+          t: "Elsa ❤️",
+          s: 1.8,
+          w: "400",
+          st: "normal",
+          c: "#ff2d78",
+          op: 0.92,
+        },
+        {
+          t: "Ma chérie",
+          s: 1.2,
+          w: "300",
+          st: "italic",
+          c: "#ffb3c8",
+          op: 0.75,
+        },
+        {
+          t: "Mon univers",
+          s: 1.3,
+          w: "300",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.8,
+        },
+        {
+          t: "Chaque jour",
+          s: 1.0,
+          w: "200",
+          st: "italic",
+          c: "#ffffff",
+          op: 0.65,
+        },
+        {
+          t: "Ma lumière",
+          s: 1.1,
+          w: "300",
+          st: "italic",
+          c: "#f5c842",
+          op: 0.75,
+        },
+        {
+          t: "Tu es tout",
+          s: 1.2,
+          w: "300",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.72,
+        },
+        {
+          t: "Mon éternité",
+          s: 1.1,
+          w: "300",
+          st: "italic",
+          c: "#d4aaff",
+          op: 0.75,
+        },
+        {
+          t: "Sans toi, rien",
+          s: 1.0,
+          w: "200",
+          st: "italic",
+          c: "#ffb3c8",
+          op: 0.65,
+        },
+        {
+          t: "Tu es ma raison",
+          s: 1.0,
+          w: "200",
+          st: "italic",
+          c: "#ffffff",
+          op: 0.62,
+        },
+        // ─ BIG SYMBOLS
+        { t: "❤️", s: 2.8, w: "normal", st: "normal", c: "#ff2d78", op: 0.92 },
+        { t: "💍", s: 2.4, w: "normal", st: "normal", c: "#f5c842", op: 0.95 },
+        { t: "✦", s: 2.2, w: "normal", st: "normal", c: "#f5c842", op: 0.72 },
+        { t: "🌹", s: 2.1, w: "normal", st: "normal", c: "#ff2d78", op: 0.85 },
+        { t: "💕", s: 2.2, w: "normal", st: "normal", c: "#ff80ab", op: 0.85 },
+        { t: "∞", s: 2.6, w: "100", st: "normal", c: "#ffb3c8", op: 0.72 },
+        { t: "★", s: 2.0, w: "normal", st: "normal", c: "#f5c842", op: 0.68 },
+        { t: "♡", s: 2.4, w: "normal", st: "normal", c: "#ff2d78", op: 0.75 },
+        { t: "✿", s: 2.0, w: "normal", st: "normal", c: "#ff80ab", op: 0.72 },
+        { t: "💖", s: 2.0, w: "normal", st: "normal", c: "#ff80ab", op: 0.85 },
+        { t: "🌸", s: 1.8, w: "normal", st: "normal", c: "#ffb3c8", op: 0.72 },
+        { t: "✨", s: 1.8, w: "normal", st: "normal", c: "#f5c842", op: 0.75 },
+        // ─ SMALL scattered
+        { t: "amour", s: 0.82, w: "200", st: "italic", c: "#ff80ab", op: 0.6 },
+        { t: "love", s: 0.82, w: "200", st: "italic", c: "#ffb3c8", op: 0.55 },
+        {
+          t: "toujours",
+          s: 0.78,
+          w: "200",
+          st: "italic",
+          c: "#ff2d78",
+          op: 0.6,
+        },
+        {
+          t: "forever",
+          s: 0.78,
+          w: "200",
+          st: "italic",
+          c: "#d4aaff",
+          op: 0.55,
+        },
+        {
+          t: "toi et moi",
+          s: 0.85,
+          w: "200",
+          st: "italic",
+          c: "#ffffff",
+          op: 0.5,
+        },
+        {
+          t: "ensemble",
+          s: 0.8,
+          w: "200",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.55,
+        },
+        { t: "❤", s: 1.0, w: "normal", st: "normal", c: "#ff2d78", op: 0.6 },
+        { t: "chéri", s: 0.82, w: "200", st: "italic", c: "#ffb3c8", op: 0.55 },
+        {
+          t: "mon bébé",
+          s: 0.85,
+          w: "200",
+          st: "italic",
+          c: "#ff80ab",
+          op: 0.6,
+        },
+        { t: "câlin", s: 0.8, w: "200", st: "italic", c: "#d4aaff", op: 0.55 },
+      ];
+
+      const BURST_WORDS = [
+        "💍",
+        "❤️",
+        "Je t'aime",
+        "Mon amour",
+        "✦",
+        "Pour toujours",
+        "🌹",
+        "I love you",
+        "Ma chérie",
+        "💕",
+        "∞",
+        "Mon cœur",
+        "✨",
+        "Elsa ❤️",
+        "💖",
+        "Mon tout",
+        "Toujours",
+        "Forever",
+        "♡",
+      ];
+
+      const PROPOSAL_DELAY = 30000;
+
+      /* ══ THREE.JS — GALAXY ══ */
+      let renderer, scene, camera, starField;
+      let mx = 0,
+        my = 0;
+
+      function initThree() {
+        const c = document.getElementById("canvas-bg");
+        renderer = new THREE.WebGLRenderer({ canvas: c, antialias: false });
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setClearColor(0x000000, 1);
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(
+          75,
+          innerWidth / innerHeight,
+          0.1,
+          2000,
+        );
+        camera.position.z = 5;
+        buildStars();
+        window.addEventListener("resize", () => {
+          camera.aspect = innerWidth / innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(innerWidth, innerHeight);
+        });
+        loopThree();
+      }
+
+      function buildStars() {
+        const N = isMobile() ? 3500 : 7000;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(N * 3);
+        const col = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) {
+          const i3 = i * 3;
+          pos[i3] = (Math.random() - 0.5) * 350;
+          pos[i3 + 1] = (Math.random() - 0.5) * 350;
+          pos[i3 + 2] = (Math.random() - 0.5) * 350;
+          const t = Math.random();
+          if (t > 0.93) {
+            col[i3] = 1;
+            col[i3 + 1] = 0.72;
+            col[i3 + 2] = 0.52;
+          } else if (t > 0.77) {
+            col[i3] = 0.8;
+            col[i3 + 1] = 0.88;
+            col[i3 + 2] = 1;
+          } else if (t > 0.58) {
+            col[i3] = 1;
+            col[i3 + 1] = 0.68;
+            col[i3 + 2] = 0.82;
+          } else {
+            col[i3] = 1;
+            col[i3 + 1] = 1;
+            col[i3 + 2] = 1;
+          }
+        }
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+        starField = new THREE.Points(
+          geo,
+          new THREE.PointsMaterial({
+            size: 0.07,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.9,
+            sizeAttenuation: true,
+          }),
+        );
+        scene.add(starField);
+      }
+
+      let t3 = 0;
+      function loopThree() {
+        requestAnimationFrame(loopThree);
+        t3 += 0.001;
+        if (starField) {
+          starField.rotation.y = t3 * 0.04;
+          starField.rotation.x = t3 * 0.018;
+        }
+        camera.position.x += (mx * 0.6 - camera.position.x) * 0.018;
+        camera.position.y += (-my * 0.6 - camera.position.y) * 0.018;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener("mousemove", (e) => {
+        mx = (e.clientX / innerWidth - 0.5) * 2;
+        my = (e.clientY / innerHeight - 0.5) * 2;
+      });
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          mx = (e.touches[0].clientX / innerWidth - 0.5) * 2;
+          my = (e.touches[0].clientY / innerHeight - 0.5) * 2;
+        },
+        { passive: true },
+      );
+
+      /* ══ WORD RAIN ══ */
+      let rainActive = false,
+        rainInterval;
+
+      function startRain() {
+        rainActive = true;
+        for (let i = 0; i < 30; i++) setTimeout(spawnWord, i * 100); // burst at start
+        rainInterval = setInterval(spawnWord, isMobile() ? 200 : 145);
+      }
+
+      function spawnWord() {
+        if (!rainActive) return;
+        const w = WORDS[Math.floor(Math.random() * WORDS.length)];
+        const el = document.createElement("div");
+        el.className = "word";
+        const r = (Math.random() - 0.5) * 30;
+        const r2 = r + (Math.random() - 0.5) * 14;
+        el.style.setProperty("--r", r + "deg");
+        el.style.setProperty("--r2", r2 + "deg");
+        el.style.setProperty("--op", w.op);
+        el.style.left = Math.random() * 94 + "vw";
+        el.style.fontSize = w.s + "rem";
+        el.style.fontWeight = w.w;
+        el.style.fontStyle = w.st;
+        el.style.color = w.c;
+        el.style.fontFamily =
+          w.s > 1.5 && w.st === "italic"
+            ? "'Playfair Display',serif"
+            : "'Cormorant Garamond',serif";
+        const dur = 7 + Math.random() * 9;
+        el.style.animationDuration = dur + "s";
+        el.textContent = w.t;
+        document.getElementById("word-rain").appendChild(el);
+        setTimeout(() => el.remove(), (dur + 0.5) * 1000);
+      }
+
+      /* ══ PHOTOS ══ */
+      const PH_COLORS = ["#1a0010", "#100018", "#0e0015", "#180010", "#08080f"];
+
+      function startPhotos() {
+        spawnPhoto();
+      }
+      function spawnPhoto() {
+        const el = document.createElement(PHOTOS.length ? "img" : "div");
+        el.className = "falling-photo";
+        const w = isMobile()
+          ? 85 + Math.random() * 70
+          : 105 + Math.random() * 90;
+        el.style.width = w + "px";
+        el.style.height = w * (0.75 + Math.random() * 0.55) + "px";
+        el.style.left = Math.random() * 86 + 7 + "vw";
+        const r = (Math.random() - 0.5) * 34,
+          r2 = r + (Math.random() - 0.5) * 14;
+        el.style.setProperty("--r", r + "deg");
+        el.style.setProperty("--r2", r2 + "deg");
+        const dur = 10 + Math.random() * 9;
+        el.style.animationDuration = dur + "s";
+        if (PHOTOS.length) {
+          el.src = PHOTOS[Math.floor(Math.random() * PHOTOS.length)];
+        } else {
+          el.style.background =
+            PH_COLORS[Math.floor(Math.random() * PH_COLORS.length)];
+          el.style.display = "flex";
+          el.style.alignItems = "center";
+          el.style.justifyContent = "center";
+          el.innerHTML =
+            '<span style="color:#ff2d7855;font-size:1.8rem;text-shadow:none">📷</span>';
+        }
+        document.getElementById("word-rain").appendChild(el);
+        setTimeout(() => el.remove(), (dur + 0.5) * 1000);
+        const nxt = isMobile()
+          ? 4500 + Math.random() * 3500
+          : 3000 + Math.random() * 2500;
+        setTimeout(spawnPhoto, nxt);
+      }
+
+      /* ══ TOUCH BURST ══ */
+      function onPointerDown(e) {
+        if (!rainActive) return;
+        const x = e.touches ? e.touches[0].clientX : e.clientX;
+        const y = e.touches ? e.touches[0].clientY : e.clientY;
+        spawnBurst(x, y);
+      }
+      window.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("touchstart", onPointerDown, { passive: true });
+
+      function spawnBurst(x, y) {
+        const L = document.getElementById("touch-layer");
+        // rings
+        [0, 130].forEach((delay, i) => {
+          setTimeout(() => {
+            const r = document.createElement("div");
+            r.className = "burst-ring";
+            r.style.left = x + "px";
+            r.style.top = y + "px";
+            r.style.borderColor = i === 0 ? "#ff2d78" : "#f5c842";
+            L.appendChild(r);
+            setTimeout(() => r.remove(), 800);
+          }, delay);
+        });
+        // words
+        const n = 5 + Math.floor(Math.random() * 5);
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * Math.PI * 2 + Math.random() * 0.7;
+          const d1 = 50 + Math.random() * 60,
+            d2 = 100 + Math.random() * 130;
+          const dx = Math.cos(angle) * d1,
+            dy = Math.sin(angle) * d1;
+          const dx2 = Math.cos(angle) * d2,
+            dy2 = Math.sin(angle) * d2;
+          const bw = document.createElement("div");
+          bw.className = "burst-word";
+          bw.style.left = x + "px";
+          bw.style.top = y + "px";
+          bw.style.setProperty("--dx", dx + "px");
+          bw.style.setProperty("--dy", dy + "px");
+          bw.style.setProperty("--dx2", dx2 + "px");
+          bw.style.setProperty("--dy2", dy2 + "px");
+          bw.style.color = [
+            "#ff2d78",
+            "#ff80ab",
+            "#f5c842",
+            "#ffb3c8",
+            "#d4aaff",
+          ][Math.floor(Math.random() * 5)];
+          bw.style.fontSize = 0.85 + Math.random() * 1.3 + "rem";
+          bw.style.animationDelay = i * 45 + "ms";
+          bw.textContent =
+            BURST_WORDS[Math.floor(Math.random() * BURST_WORDS.length)];
+          L.appendChild(bw);
+          setTimeout(() => bw.remove(), 1700);
+        }
+      }
+
+      /* ══ FLOW ══ */
+      document.getElementById("start-btn").addEventListener("click", () => {
+        const ss = document.getElementById("start-screen");
+        ss.style.opacity = "0";
+        setTimeout(() => (ss.style.display = "none"), 1800);
+
+        const piano = document.getElementById("audio-piano");
+        const voice = document.getElementById("audio-voice");
+        if (piano) {
+          piano.volume = 0.35;
+          piano.play().catch(() => {});
+        }
+        setTimeout(() => {
+          if (voice) {
+            voice.volume = 0.85;
+            voice.play().catch(() => {});
+          }
+        }, 5000);
+        document.getElementById("audio-toggle").classList.add("show");
+
+        // intro
+        setTimeout(() => {
+          const it = document.getElementById("intro-text");
+          const l1 = document.getElementById("intro-l1");
+          const l2 = document.getElementById("intro-l2");
+          it.style.opacity = "1";
+          fadeEl(l1, 0, 1, 1200);
+          setTimeout(() => fadeEl(l2, 0, 1, 1000), 1900);
+          setTimeout(
+            () => fadeEl(it, 1, 0, 1000, () => (it.style.display = "none")),
+            6000,
+          );
+        }, 600);
+
+        setTimeout(() => {
+          startRain();
+          startPhotos();
+        }, 2000);
+        setTimeout(showProposal, PROPOSAL_DELAY);
+      });
+
+      function showProposal() {
+        clearInterval(rainInterval);
+        rainInterval = setInterval(spawnWord, isMobile() ? 480 : 360);
+        document.getElementById("proposal").classList.add("visible");
+      }
+
+      function handleYes() {
+        const p = document.getElementById("proposal");
+        p.style.opacity = "0";
+        p.style.pointerEvents = "none";
+        for (let i = 0; i < 14; i++)
+          setTimeout(
+            () =>
+              spawnBurst(
+                innerWidth / 2 + (Math.random() - 0.5) * 220,
+                innerHeight / 2 + (Math.random() - 0.5) * 220,
+              ),
+            i * 75,
+          );
+        setTimeout(() => {
+          document.getElementById("celebration").classList.add("visible");
+          for (let i = 0; i < 50; i++)
+            setTimeout(() => {
+              const e = document.createElement("div");
+              e.className = "word";
+              const r = (Math.random() - 0.5) * 28;
+              e.style.setProperty("--r", r + "deg");
+              e.style.setProperty("--r2", r + 12 + "deg");
+              e.style.setProperty("--op", 0.95);
+              e.style.left = Math.random() * 90 + "vw";
+              e.style.fontSize = 1.4 + Math.random() * 1.6 + "rem";
+              e.style.color = ["#f5c842", "#ff2d78", "#ffb3c8", "#ff80ab"][
+                Math.floor(Math.random() * 4)
+              ];
+              e.style.animationDuration = 4 + Math.random() * 4 + "s";
+              e.textContent = ["💍", "❤️", "✨", "💕", "🌹", "💖", "✦", "★"][
+                Math.floor(Math.random() * 8)
+              ];
+              document.getElementById("word-rain").appendChild(e);
+            }, i * 90);
+        }, 1300);
+      }
+
+      let muted = false;
+      function toggleAudio() {
+        muted = !muted;
+        document.getElementById("audio-toggle").textContent = muted
+          ? "🔇"
+          : "🔊";
+        ["audio-piano", "audio-voice"].forEach((id) => {
+          const a = document.getElementById(id);
+          if (a) a.muted = muted;
+        });
+      }
+
+      function fadeEl(el, from, to, dur, cb) {
+        el.style.opacity = from;
+        const step = (to - from) / (dur / 16);
+        let cur = from;
+        const id = setInterval(() => {
+          cur += step;
+          if ((step > 0 && cur >= to) || (step < 0 && cur <= to)) {
+            cur = to;
+            clearInterval(id);
+            if (cb) cb();
+          }
+          el.style.opacity = cur;
+        }, 16);
+      }
+
+      function isMobile() {
+        return (
+          innerWidth < 768 || /Android|iPhone|iPad/i.test(navigator.userAgent)
+        );
+      }
+
+      initThree();
+    </script>
+  </body>
+</html>
